@@ -50,23 +50,36 @@
       const app = document.getElementById("app");
       const skip = document.getElementById("skip");
 
-      function endIntro() {
-        intro.style.opacity = "0";
-        intro.style.transition = "opacity 0.6s ease";
-        setTimeout(() => {
-          intro.remove();
-          app.style.display = "block";
-        }, 600);
+      // Check if intro has already been played
+      const introPlayed = localStorage.getItem("ssrt_intro_played");
+
+      if (introPlayed === "true") {
+        // Skip intro if already played
+        intro.remove();
+        app.style.display = "block";
+      } else {
+        // Show intro for first-time visitors
+        function endIntro() {
+          // Mark intro as played
+          localStorage.setItem("ssrt_intro_played", "true");
+          
+          intro.style.opacity = "0";
+          intro.style.transition = "opacity 0.6s ease";
+          setTimeout(() => {
+            intro.remove();
+            app.style.display = "block";
+          }, 600);
+        }
+
+        // End when video finishes
+        video.addEventListener("ended", endIntro);
+
+        // Safety timeout (10s max)
+        setTimeout(endIntro, 10000);
+
+        // Skip button
+        skip.addEventListener("click", endIntro);
       }
-
-      // End when video finishes
-      video.addEventListener("ended", endIntro);
-
-      // Safety timeout (10s max)
-      setTimeout(endIntro, 10000);
-
-      // Skip button
-      skip.addEventListener("click", endIntro);
     </script>
   </body>
 </html>
